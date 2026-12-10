@@ -10,6 +10,9 @@ This repo is new-api (https://github.com/QuantumNous/new-api, AGPL-3.0) plus our
 | API routes | `/api/pr/...` |
 | Frontend features | `web/src/features/pr-*/` |
 | Frontend pages | `web/src/routes/_authenticated/pr/` |
+| Credex theme (colors, font, grid background) | `web/src/styles/pr-credex/` |
+| Credex home page | `web/src/features/pr-home/` |
+| Static brand files (logo) | `web/public/pr/` |
 | Upstream sync helper | `scripts/pr-sync-upstream.sh` |
 
 ## Edits to upstream files
@@ -17,7 +20,20 @@ Keep these to one-line hooks marked `// CUSTOM`. List them with:
 
     grep -rn "// CUSTOM" --include=*.go --include=*.ts --include=*.tsx .
 
-Current hooks: `router/main.go` (import + `projectrouter.Init(router)`).
+Current hooks:
+- `router/main.go`: import + `projectrouter.Init(router)`
+- `web/src/main.tsx`: import of `styles/pr-credex/theme.css`
+- `web/src/routes/index.tsx`: `/` renders `CredexHome` instead of upstream `Home`
+
+## Branding
+- Theme: `web/src/styles/pr-credex/theme.css` overrides upstream design tokens
+  for the default preset. Change brand colors there.
+- Name and logo: on startup, `projectrouter` sets System Name to "Credex" and
+  Logo to `/pr/credex-logo.svg` only while they are still upstream's defaults.
+  Change them any time in System Settings; your values are kept.
+- Home page: `web/src/features/pr-home/`. If System Settings → home page
+  content is set, upstream's home page renders that content instead.
+- Font: Instrument Sans (SIL OFL) as a free stand-in for PP Mori.
 
 ## Rules
 - Never add columns to upstream tables; create a `pr_*` table linked by id instead.

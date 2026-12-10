@@ -1,0 +1,195 @@
+/*
+ * Credex brand theme for project-router (https://credex.rocks).
+ *
+ * Loaded once from main.tsx right after upstream's styles/index.css (a single
+ * line marked // CUSTOM). It only overrides upstream design tokens for the
+ * default preset, so upstream UI updates keep applying and users can still pick
+ * other presets in the theme drawer.
+ *
+ * Brand palette (from credex.rocks):
+ *   bright green  #0FF395  oklch(0.849 0.202 156.6)
+ *   deep green    #086841  oklch(0.457 0.103 158.6)
+ *   ink           #1A1A1A  oklch(0.218 0 0)
+ *   slate         #5B677C  oklch(0.512 0.037 261.6)
+ *   teal          #19363F  oklch(0.314 0.038 220.4)
+ *   border        #D9D9D9  oklch(0.885 0 0)
+ *
+ * Font: Instrument Sans (SIL OFL 1.1, see ./OFL.txt) stands in for the site's
+ * commercial PP Mori. If you hold a PP Mori web license, add its @font-face
+ * here and put 'PP Mori' first in --font-ui-sans.
+ */
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  src: url('./instrument-sans-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  src: url('./instrument-sans-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --pr-brand-bright: oklch(0.849 0.202 156.6);
+  --pr-brand-deep: oklch(0.457 0.103 158.6);
+  --pr-brand-gradient: linear-gradient(
+    to right in oklab,
+    var(--pr-brand-bright) 0%,
+    var(--pr-brand-deep) 100%
+  );
+
+  --radius: 0.75rem;
+  /* CJK faces follow the Latin brand font so Chinese UI text still renders well. */
+  --font-ui-sans:
+    'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC',
+    sans-serif;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.218 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.218 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.218 0 0);
+  --primary: var(--pr-brand-deep);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.966 0.012 158);
+  --secondary-foreground: oklch(0.38 0.085 158.6);
+  --muted: oklch(0.976 0.004 160);
+  --muted-foreground: oklch(0.512 0.037 261.6);
+  --accent: color-mix(in oklch, var(--pr-brand-bright) 16%, var(--background));
+  --accent-foreground: oklch(0.32 0.07 158.6);
+  --success: oklch(0.56 0.13 158);
+  --info: oklch(0.5 0.075 220);
+  --border: oklch(0.915 0.004 160);
+  --input: oklch(0.885 0.004 160);
+  --ring: oklch(0.72 0.17 157);
+
+  --chart-1: oklch(0.457 0.103 158.6);
+  --chart-2: oklch(0.8 0.19 156.6);
+  --chart-3: oklch(0.5 0.075 220);
+  --chart-4: oklch(0.512 0.037 261.6);
+  --chart-5: oklch(0.712 0.028 190.6);
+  --overview-accent-1: oklch(0.457 0.103 158.6);
+  --overview-accent-2: oklch(0.75 0.18 156.6);
+  --overview-accent-3: oklch(0.5 0.075 220);
+
+  --sidebar: oklch(0.985 0.004 160);
+  --sidebar-foreground: oklch(0.218 0 0);
+  --sidebar-primary: var(--pr-brand-deep);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: color-mix(
+    in oklch,
+    var(--pr-brand-bright) 18%,
+    var(--background)
+  );
+  --sidebar-accent-foreground: oklch(0.34 0.08 158.6);
+  --sidebar-border: oklch(0.915 0.004 160);
+  --sidebar-ring: oklch(0.72 0.17 157);
+}
+
+.dark {
+  /* Keep background/foreground achromatic: upstream mixes them with
+   * color-mix(in oklch), and near-zero chroma there yields a "none" hue that
+   * Chrome renders reddish. Cards and the sidebar carry the green tint. */
+  --background: oklch(0.17 0 0);
+  --foreground: oklch(0.965 0 0);
+  --card: oklch(0.21 0.01 165);
+  --card-foreground: oklch(0.965 0.004 160);
+  --popover: oklch(0.23 0.01 165);
+  --popover-foreground: oklch(0.965 0.004 160);
+  --primary: oklch(0.82 0.19 156.6);
+  --primary-foreground: oklch(0.2 0.05 160);
+  --secondary: oklch(0.27 0.015 165);
+  --secondary-foreground: oklch(0.88 0.09 157);
+  --muted: oklch(0.25 0.01 165);
+  --muted-foreground: oklch(0.73 0.02 200);
+  --accent: color-mix(in oklch, var(--primary) 16%, var(--background));
+  --accent-foreground: oklch(0.95 0.04 157);
+  --success: oklch(0.75 0.17 157);
+  --info: oklch(0.72 0.08 215);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.7 0.17 157);
+
+  --chart-1: oklch(0.8 0.19 156.6);
+  --chart-2: oklch(0.6 0.12 158.6);
+  --chart-3: oklch(0.72 0.08 215);
+  --chart-4: oklch(0.7 0.04 261.6);
+  --chart-5: oklch(0.8 0.03 190.6);
+  --overview-accent-1: oklch(0.8 0.19 156.6);
+  --overview-accent-2: oklch(0.6 0.12 158.6);
+  --overview-accent-3: oklch(0.72 0.08 215);
+
+  --sidebar: oklch(0.155 0.008 165);
+  --sidebar-foreground: oklch(0.95 0.004 160);
+  --sidebar-primary: oklch(0.82 0.19 156.6);
+  --sidebar-primary-foreground: oklch(0.2 0.05 160);
+  --sidebar-accent: color-mix(in oklch, var(--primary) 16%, var(--background));
+  --sidebar-accent-foreground: oklch(0.9 0.08 157);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.7 0.17 157);
+}
+
+/* Credex headings: semibold with slightly tight tracking. Zero specificity so
+ * any upstream or utility class still wins. */
+:where(h1, h2, h3) {
+  letter-spacing: -0.015em;
+}
+
+::selection {
+  background: color-mix(in oklch, var(--pr-brand-bright) 35%, transparent);
+}
+
+/* Brand gradient text, as used for "Save Up To 60%" on credex.rocks. */
+.pr-brand-gradient-text {
+  background-image: var(--pr-brand-gradient);
+  background-clip: text;
+  color: transparent;
+}
+
+/* Faint grid lines behind the home hero, like the credex.rocks hero. The grid
+ * lives on a pseudo-element so its fade-out mask does not fade the content. */
+.pr-grid-bg {
+  position: relative;
+  isolation: isolate;
+}
+
+.pr-grid-bg::before {
+  --pr-grid-line: color-mix(in oklch, var(--pr-brand-deep) 9%, transparent);
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--pr-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--pr-grid-line) 1px, transparent 1px);
+  background-size: 112px 112px;
+  background-position: center top;
+  mask-image: radial-gradient(
+    ellipse 80% 70% at 50% 0%,
+    black 55%,
+    transparent 100%
+  );
+}
+
+.dark .pr-grid-bg::before {
+  --pr-grid-line: color-mix(in oklch, var(--pr-brand-bright) 8%, transparent);
+}

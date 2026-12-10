@@ -18,8 +18,8 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { createFileRoute } from '@tanstack/react-router'
 
-import { Home } from '@/features/home'
+import { CredexHome } from '@/features/pr-home' // CUSTOM: Credex home page
 
 export const Route = createFileRoute('/')({
-  component: Home,
+  component: CredexHome, // CUSTOM
 })

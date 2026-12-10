@@ -16,6 +16,7 @@ func Init(r *gin.Engine) {
 		if err := migrate(); err != nil {
 			common.FatalLog(common.LogText("projectrouter migration failed: %s", err.Error()))
 		}
+		applyBrandDefaults()
 	}
 	registerRoutes(r)
 }
@@ -23,6 +24,28 @@ func Init(r *gin.Engine) {
 // migrate creates or updates only project-router tables. Never alter upstream tables here.
 func migrate() error {
 	return model.DB.AutoMigrate(&Announcement{})
+}
+
+// Credex brand defaults. They only replace upstream's untouched defaults, so a
+// name or logo set later in System Settings is never overwritten.
+const (
+	brandSystemName = "Credex"
+	brandLogo       = "/pr/credex-logo.svg"
+)
+
+func applyBrandDefaults() {
+	defaults := map[string]string{}
+	if common.SystemName == "" || common.SystemName == "New API" {
+		defaults["SystemName"] = brandSystemName
+	}
+	if common.Logo == "" {
+		defaults["Logo"] = brandLogo
+	}
+	for key, value := range defaults {
+		if err := model.UpdateOption(key, value); err != nil {
+			common.SysError(common.LogText("projectrouter: failed to set default %s: %s", key, err.Error()))
+		}
+	}
 }
 
 func registerRoutes(r *gin.Engine) {

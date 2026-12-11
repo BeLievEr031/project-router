@@ -12,6 +12,7 @@ This repo is new-api (https://github.com/QuantumNous/new-api, AGPL-3.0) plus our
 | Frontend pages | `web/src/routes/_authenticated/pr/` |
 | Credex theme (colors, font, grid background) | `web/src/styles/pr-credex/` |
 | Credex home page | `web/src/features/pr-home/` |
+| Credex About Us page (`/about-us`) | `web/src/features/pr-about/`, `web/src/routes/about-us.tsx` |
 | Static brand files (logo) | `web/public/pr/` |
 | Upstream sync helper | `scripts/pr-sync-upstream.sh` |
 
@@ -24,6 +25,7 @@ Current hooks:
 - `router/main.go`: import + `projectrouter.Init(router)`
 - `web/src/main.tsx`: import of `styles/pr-credex/theme.css`
 - `web/src/routes/index.tsx`: `/` renders `CredexHome` instead of upstream `Home`
+- `web/src/hooks/use-top-nav-links.ts`: the "About" nav link opens `/about-us`
 
 ## Branding
 - Theme: `web/src/styles/pr-credex/theme.css` overrides upstream design tokens
@@ -33,6 +35,11 @@ Current hooks:
   Change them any time in System Settings; your values are kept.
 - Home page: `web/src/features/pr-home/`. If System Settings → home page
   content is set, upstream's home page renders that content instead.
+- Navigation: on a fresh database, `projectrouter` saves upstream's default
+  top navigation with Docs turned off. Re-enable it in System Settings →
+  Header navigation if you ever want it back.
+- Footer attribution ("© New API ... project contributors") must stay: NOTICE
+  (AGPLv3 §7(b) additional terms) and upstream's AGENTS.md require it.
 - Font: Instrument Sans (SIL OFL) as a free stand-in for PP Mori.
 
 ## Rules

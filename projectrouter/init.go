@@ -5,6 +5,8 @@
 package projectrouter
 
 import (
+	"strings"
+
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/gin-gonic/gin"
@@ -27,11 +29,21 @@ func migrate() error {
 }
 
 // Credex brand defaults. They only replace upstream's untouched defaults, so a
-// name or logo set later in System Settings is never overwritten.
+// name, logo or navigation set later in System Settings is never overwritten.
 const (
 	brandSystemName = "Credex"
 	brandLogo       = "/pr/credex-logo.svg"
 )
+
+// brandHeaderNav is upstream's default top navigation with the Docs link off.
+var brandHeaderNav = map[string]any{
+	"home":     true,
+	"console":  true,
+	"pricing":  map[string]any{"enabled": true, "requireAuth": false},
+	"rankings": map[string]any{"enabled": true, "requireAuth": false},
+	"docs":     false,
+	"about":    true,
+}
 
 func applyBrandDefaults() {
 	defaults := map[string]string{}
@@ -40,6 +52,14 @@ func applyBrandDefaults() {
 	}
 	if common.Logo == "" {
 		defaults["Logo"] = brandLogo
+	}
+	common.OptionMapRWMutex.RLock()
+	headerNav := strings.TrimSpace(common.OptionMap["HeaderNavModules"])
+	common.OptionMapRWMutex.RUnlock()
+	if headerNav == "" {
+		if raw, err := common.Marshal(brandHeaderNav); err == nil {
+			defaults["HeaderNavModules"] = string(raw)
+		}
 	}
 	for key, value := range defaults {
 		if err := model.UpdateOption(key, value); err != nil {

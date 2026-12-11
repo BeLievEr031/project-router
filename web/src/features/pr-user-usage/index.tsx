@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { BarChart3, ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -8,46 +9,31 @@ import {
   type StaticDataTableColumn,
 } from '@/components/data-table'
 import { ErrorState } from '@/components/error-state'
+import { GroupBadge } from '@/components/group-badge'
+import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { USER_STATUSES } from '@/features/users/constants'
 import { useDebounce } from '@/hooks/use-debounce'
 import { toIntlLocale } from '@/i18n/languages'
-import dayjs from '@/lib/dayjs'
 import { formatNumber, formatQuota, formatTimestamp } from '@/lib/format'
 
-import { getUserUsage, type UsageRange, type UserUsageRow } from './api'
-import { DateRangePicker, type DayRange } from './components/date-range-picker'
-import { UserModelDialog } from './components/user-model-dialog'
+import { getUsersUsage, type UserUsageRow } from './api'
 
 const PAGE_SIZE = 20
 
-function toUsageRange(range: DayRange): UsageRange {
-  return {
-    start_timestamp: dayjs(range.from).startOf('day').unix(),
-    end_timestamp: dayjs(range.to).endOf('day').unix(),
-  }
-}
-
-/** Admin tab: usage per user for a date range, searchable by username. */
+/** Admin tab: every user with all-time usage totals. */
 export function UserUsage() {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
-  const [range, setRange] = useState<DayRange>(() => ({
-    from: dayjs().subtract(6, 'day').toDate(),
-    to: new Date(),
-  }))
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const [selectedUser, setSelectedUser] = useState<UserUsageRow | null>(null)
   const keyword = useDebounce(search.trim(), 400)
-  const usageRange = toUsageRange(range)
-  const rangeLabel = `${dayjs(range.from).format('YYYY-MM-DD')} ~ ${dayjs(range.to).format('YYYY-MM-DD')}`
 
   const query = useQuery({
-    queryKey: ['pr', 'user-usage', usageRange, keyword, page],
+    queryKey: ['pr', 'users-usage', keyword, page],
     queryFn: () =>
-      getUserUsage({
-        ...usageRange,
+      getUsersUsage({
         keyword: keyword || undefined,
         p: page,
         page_size: PAGE_SIZE,
@@ -62,19 +48,16 @@ export function UserUsage() {
   )
 
   const stats = [
+    { label: t('Users'), value: formatNumber(summary?.users ?? 0, locale) },
     {
-      label: t('Active users'),
-      value: formatNumber(summary?.users ?? 0, locale),
-    },
-    {
-      label: t('Requests'),
+      label: t('All-time requests'),
       value: formatNumber(summary?.request_count ?? 0, locale),
     },
     {
-      label: t('Tokens'),
-      value: formatNumber(summary?.token_used ?? 0, locale),
+      label: t('All-time spend'),
+      value: formatQuota(summary?.used_quota ?? 0),
     },
-    { label: t('Spent'), value: formatQuota(summary?.quota ?? 0) },
+    { label: t('Total balance'), value: formatQuota(summary?.balance ?? 0) },
   ]
 
   const columns: StaticDataTableColumn<UserUsageRow>[] = [
@@ -94,6 +77,26 @@ export function UserUsage() {
       ),
     },
     {
+      id: 'group',
+      header: t('Group'),
+      cell: (row) => <GroupBadge group={row.group} className='font-normal' />,
+    },
+    {
+      id: 'status',
+      header: t('Status'),
+      cell: (row) => {
+        const status = USER_STATUSES[row.status as keyof typeof USER_STATUSES]
+        return status ? (
+          <StatusBadge
+            label={t(status.labelKey)}
+            variant={status.variant}
+            copyable={false}
+            className='font-normal'
+          />
+        ) : null
+      },
+    },
+    {
       id: 'requests',
       header: t('Requests'),
       className: 'text-right',
@@ -108,31 +111,31 @@ export function UserUsage() {
       cell: (row) => formatNumber(row.token_used, locale),
     },
     {
-      id: 'models',
-      header: t('Models'),
-      className: 'text-right',
-      cellClassName: 'text-right tabular-nums',
-      cell: (row) => formatNumber(row.model_count, locale),
-    },
-    {
       id: 'spent',
-      header: t('Spent'),
+      header: t('Total spent'),
       className: 'text-right',
       cellClassName: 'text-right font-medium tabular-nums',
-      cell: (row) => formatQuota(row.quota),
+      cell: (row) => formatQuota(row.used_quota),
     },
     {
       id: 'balance',
       header: t('Balance'),
       className: 'text-right',
-      cellClassName: 'text-right tabular-nums text-muted-foreground',
+      cellClassName: 'text-muted-foreground text-right tabular-nums',
       cell: (row) => formatQuota(row.balance),
     },
     {
       id: 'last-used',
       header: t('Last used'),
       cellClassName: 'text-muted-foreground whitespace-nowrap',
-      cell: (row) => formatTimestamp(row.last_used_at),
+      cell: (row) =>
+        row.last_used_at ? formatTimestamp(row.last_used_at) : t('Never'),
+    },
+    {
+      id: 'joined',
+      header: t('Joined'),
+      cellClassName: 'text-muted-foreground whitespace-nowrap',
+      cell: (row) => (row.created_at ? formatTimestamp(row.created_at) : '-'),
     },
     {
       id: 'actions',
@@ -143,9 +146,15 @@ export function UserUsage() {
         <Button
           variant='outline'
           size='sm'
-          onClick={() => setSelectedUser(row)}
+          render={
+            <Link
+              to='/pr/user-usage/$userId'
+              params={{ userId: String(row.user_id) }}
+            />
+          }
         >
-          {t('By model')}
+          <BarChart3 />
+          {t('View usage')}
         </Button>
       ),
     },
@@ -153,24 +162,15 @@ export function UserUsage() {
 
   return (
     <div className='space-y-4'>
-      <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
-        <div className='relative w-full sm:max-w-xs'>
-          <Search className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2' />
-          <Input
-            aria-label={t('Search by username')}
-            placeholder={t('Search by username')}
-            className='pl-8'
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value)
-              setPage(1)
-            }}
-          />
-        </div>
-        <DateRangePicker
-          value={range}
-          onChange={(next) => {
-            setRange(next)
+      <div className='relative w-full sm:max-w-xs'>
+        <Search className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2' />
+        <Input
+          aria-label={t('Search users')}
+          placeholder={t('Search by username, name or email')}
+          className='pl-8'
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value)
             setPage(1)
           }}
         />
@@ -199,52 +199,34 @@ export function UserUsage() {
             data={query.data?.items ?? []}
             getRowKey={(row) => row.user_id}
             empty={!query.isPending && (query.data?.items.length ?? 0) === 0}
-            emptyContent={
-              keyword
-                ? t('No usage found for this username in the selected dates')
-                : t('No usage in this period')
-            }
+            emptyContent={t('No users found')}
           />
         </div>
       )}
 
-      <div className='text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-sm'>
-        <span>
-          {t(
-            'Usage is saved every few minutes, so the latest requests may take a moment to appear.'
-          )}
+      <div className='flex items-center justify-end gap-2 text-sm'>
+        <span className='text-muted-foreground tabular-nums'>
+          {t('Page {{page}} of {{total}}', { page, total: totalPages })}
         </span>
-        <div className='flex items-center gap-2'>
-          <span className='tabular-nums'>
-            {t('Page {{page}} of {{total}}', { page, total: totalPages })}
-          </span>
-          <Button
-            variant='outline'
-            size='icon-sm'
-            aria-label={t('Previous page')}
-            disabled={page <= 1 || query.isFetching}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-          >
-            <ChevronLeft />
-          </Button>
-          <Button
-            variant='outline'
-            size='icon-sm'
-            aria-label={t('Next page')}
-            disabled={page >= totalPages || query.isFetching}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            <ChevronRight />
-          </Button>
-        </div>
+        <Button
+          variant='outline'
+          size='icon-sm'
+          aria-label={t('Previous page')}
+          disabled={page <= 1 || query.isFetching}
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+        >
+          <ChevronLeft />
+        </Button>
+        <Button
+          variant='outline'
+          size='icon-sm'
+          aria-label={t('Next page')}
+          disabled={page >= totalPages || query.isFetching}
+          onClick={() => setPage((p) => p + 1)}
+        >
+          <ChevronRight />
+        </Button>
       </div>
-
-      <UserModelDialog
-        user={selectedUser}
-        range={usageRange}
-        rangeLabel={rangeLabel}
-        onOpenChange={(open) => !open && setSelectedUser(null)}
-      />
     </div>
   )
 }

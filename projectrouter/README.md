@@ -85,11 +85,17 @@ never double-credit.
 
 ## User Usage dashboard tab
 
-Admin-only tab at Dashboard → User Usage (`/dashboard/user-usage`): usage per
-user for a date range, username search, and a per-model breakdown per user.
-Backend: `projectrouter/usage.go` (`/api/pr/usage/users`,
-`/api/pr/usage/users/:id/models`), aggregating upstream's hourly `quota_data`
-table. Frontend: `web/src/features/pr-user-usage/`. Verified on SQLite,
-MySQL 8.0 and PostgreSQL 16. Data is flushed to `quota_data` every
-`DATA_EXPORT_INTERVAL` minutes (default 5), so the newest requests appear
-after that delay.
+Admin-only. Dashboard → User Usage (`/dashboard/user-usage`) lists **all**
+users with all-time totals (requests and spend from the users table; tokens,
+models and last used from `quota_data`), searchable by username, name or email.
+Each row's **View usage** opens `/pr/user-usage/<id>`: a bar chart of spend,
+requests or tokens per day or per month over a calendar-picked range, period
+totals and a per-model table.
+
+Backend: `projectrouter/usage.go` (`GET /api/pr/usage/users`,
+`GET /api/pr/usage/users/:id/series?granularity=day|month&tz_offset=...`).
+Buckets follow the viewer's timezone. Verified on SQLite, MySQL 8.0 and
+PostgreSQL 16. Frontend: `web/src/features/pr-user-usage/`,
+`web/src/routes/_authenticated/pr/user-usage.$userId.tsx`. `quota_data` is
+written every `DATA_EXPORT_INTERVAL` minutes (default 5), so the newest
+requests appear after that delay.

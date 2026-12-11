@@ -48,6 +48,24 @@ const PRESETS = [
       to: dayjs().subtract(1, 'month').endOf('month').toDate(),
     }),
   },
+  {
+    key: 'Last 90 days',
+    range: () => ({
+      from: dayjs().subtract(89, 'day').toDate(),
+      to: new Date(),
+    }),
+  },
+  {
+    key: 'Last 12 months',
+    range: () => ({
+      from: dayjs().subtract(11, 'month').startOf('month').toDate(),
+      to: new Date(),
+    }),
+  },
+  {
+    key: 'This year',
+    range: () => ({ from: dayjs().startOf('year').toDate(), to: new Date() }),
+  },
 ] as const
 
 type DateRangePickerProps = {

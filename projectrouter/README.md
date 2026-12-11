@@ -22,6 +22,7 @@ Keep these to one-line hooks marked `// CUSTOM`. List them with:
     grep -rn "// CUSTOM" --include=*.go --include=*.ts --include=*.tsx .
 
 Current hooks:
+- `web/src/features/dashboard/section-registry.tsx`, `index.tsx`: "User Usage" tab
 - `controller/topup.go`: import + `projectrouter.AppendTopUpPayMethods(payMethods)`
 - `web/src/features/wallet/hooks/use-payment.ts`, `lib/payment.ts`,
   `components/recharge-form-card.tsx`: Razorpay branches (quote, checkout, show form)
@@ -81,3 +82,14 @@ Flow: Wallet → order created (`/api/pr/razorpay/order`) → Razorpay Checkout 
 Razorpay reports it paid. The webhook completes orders if the user closes the
 tab. Credits are idempotent (row lock + status check), so retries and replays
 never double-credit.
+
+## User Usage dashboard tab
+
+Admin-only tab at Dashboard → User Usage (`/dashboard/user-usage`): usage per
+user for a date range, username search, and a per-model breakdown per user.
+Backend: `projectrouter/usage.go` (`/api/pr/usage/users`,
+`/api/pr/usage/users/:id/models`), aggregating upstream's hourly `quota_data`
+table. Frontend: `web/src/features/pr-user-usage/`. Verified on SQLite,
+MySQL 8.0 and PostgreSQL 16. Data is flushed to `quota_data` every
+`DATA_EXPORT_INTERVAL` minutes (default 5), so the newest requests appear
+after that delay.

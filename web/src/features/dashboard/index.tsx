@@ -109,6 +109,10 @@ const LazyUserCharts = lazy(() =>
   }))
 )
 
+// CUSTOM: Credex per-user usage table
+const LazyUserUsage = lazy(() =>
+  import('@/features/pr-user-usage').then((m) => ({ default: m.UserUsage }))
+)
 const LazyFlowCharts = lazy(() =>
   import('./components/flow/flow-charts').then((m) => ({
     default: m.FlowCharts,
@@ -194,6 +198,9 @@ const SECTION_META: Record<DashboardSectionId, { titleKey: string }> = {
   users: {
     titleKey: 'User Analytics',
   },
+  'user-usage': {
+    titleKey: 'User Usage', // CUSTOM: Credex per-user usage table
+  },
 }
 
 export function Dashboard() {
@@ -253,7 +260,9 @@ export function Dashboard() {
   const visibleSections = useMemo(
     () =>
       DASHBOARD_SECTION_IDS.filter(
-        (section) => section !== 'overview' && (section !== 'users' || isAdmin)
+        (section) =>
+          section !== 'overview' &&
+          ((section !== 'users' && section !== 'user-usage') || isAdmin) // CUSTOM: user-usage
       ),
     [isAdmin]
   )
@@ -403,6 +412,13 @@ export function Dashboard() {
                   filters={userChartsFilters}
                   onFiltersChange={setUserChartsFilters}
                 />
+              </Suspense>
+            </FadeIn>
+          )}
+          {activeSection === 'user-usage' && isAdmin && (
+            <FadeIn>
+              <Suspense fallback={<ModelChartsFallback />}>
+                <LazyUserUsage />
               </Suspense>
             </FadeIn>
           )}

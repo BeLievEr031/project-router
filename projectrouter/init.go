@@ -82,4 +82,5 @@ func registerRoutes(r *gin.Engine) {
 	})
 	registerAnnouncementRoutes(g)
 	registerRazorpayRoutes(g)
+	registerUsageRoutes(g)
 }

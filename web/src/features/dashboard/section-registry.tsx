@@ -45,11 +45,18 @@ const DASHBOARD_SECTIONS = [
     adminOnly: true,
     build: () => null,
   },
+  // CUSTOM: Credex per-user usage table
+  {
+    id: 'user-usage',
+    titleKey: 'User Usage',
+    adminOnly: true,
+    build: () => null,
+  },
 ] as const
 
 export type DashboardSectionId = (typeof DASHBOARD_SECTIONS)[number]['id']
 
-const ADMIN_ONLY_SECTIONS = new Set<string>(['users'])
+const ADMIN_ONLY_SECTIONS = new Set<string>(['users', 'user-usage']) // CUSTOM: user-usage
 
 const dashboardRegistry = createSectionRegistry<
   DashboardSectionId,

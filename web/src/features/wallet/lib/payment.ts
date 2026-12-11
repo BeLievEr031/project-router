@@ -16,6 +16,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import {
+  isRazorpayPayment,
+  processRazorpayPayment,
+} from '@/features/pr-razorpay' // CUSTOM: Razorpay
 import { getServerMessage } from '@/lib/server-error-message'
 
 import {
@@ -132,6 +136,10 @@ export async function dispatchSelectedPayment(
 
   if (isWaffoPancakePayment(paymentMethod.type)) {
     return processors.waffoPancake(topupAmount)
+  }
+
+  if (isRazorpayPayment(paymentMethod.type)) {
+    return processRazorpayPayment(topupAmount) // CUSTOM: Razorpay
   }
 
   return processors.regular(topupAmount, paymentMethod.type)

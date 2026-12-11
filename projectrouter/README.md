@@ -22,6 +22,9 @@ Keep these to one-line hooks marked `// CUSTOM`. List them with:
     grep -rn "// CUSTOM" --include=*.go --include=*.ts --include=*.tsx .
 
 Current hooks:
+- `controller/topup.go`: import + `projectrouter.AppendTopUpPayMethods(payMethods)`
+- `web/src/features/wallet/hooks/use-payment.ts`, `lib/payment.ts`,
+  `components/recharge-form-card.tsx`: Razorpay branches (quote, checkout, show form)
 - `router/main.go`: import + `projectrouter.Init(router)`
 - `web/src/main.tsx`: import of `styles/pr-credex/theme.css`
 - `web/src/routes/index.tsx`: `/` renders `CredexHome` instead of upstream `Home`
@@ -50,3 +53,31 @@ Current hooks:
 ## Updating from upstream
     git tag --sort=-v:refname | head            # after: git fetch upstream --tags
     scripts/pr-sync-upstream.sh v1.0.0-rc.53
+
+## Razorpay payments
+
+Code: `projectrouter/razorpay*.go`, `model/pr_razorpay_topup.go` (crediting,
+reuses upstream's locked transaction), `web/src/features/pr-razorpay/`.
+
+Configure with environment variables (restart after changing):
+
+| Variable | Meaning |
+|---|---|
+| `RAZORPAY_KEY_ID` | `rzp_test_...` (test) or `rzp_live_...` (live) |
+| `RAZORPAY_KEY_SECRET` | API key secret |
+| `RAZORPAY_WEBHOOK_SECRET` | Secret you set on the webhook in the Razorpay dashboard |
+| `RAZORPAY_UNIT_PRICE` | INR charged per 1 unit of credit (e.g. `85` = ₹85 per $1) |
+| `RAZORPAY_MIN_TOPUP` | Minimum units per top-up (default `1`) |
+
+Razorpay appears in Wallet once all four required values are set and the
+payment compliance notice is confirmed in System Settings.
+
+Webhook (Razorpay dashboard → Webhooks): URL
+`https://<your domain>/api/pr/razorpay/webhook`, events `order.paid` and
+`payment.captured`, same secret as `RAZORPAY_WEBHOOK_SECRET`.
+
+Flow: Wallet → order created (`/api/pr/razorpay/order`) → Razorpay Checkout →
+`/verify` checks the signature and re-fetches the order; credit happens once
+Razorpay reports it paid. The webhook completes orders if the user closes the
+tab. Credits are idempotent (row lock + status check), so retries and replays
+never double-credit.

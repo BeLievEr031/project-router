@@ -20,6 +20,11 @@ import i18next from 'i18next'
 import { useState, useCallback } from 'react'
 import { toast } from 'sonner'
 
+// CUSTOM: Razorpay
+import {
+  calculateRazorpayAmount,
+  isRazorpayPayment,
+} from '@/features/pr-razorpay'
 import { handleServerError } from '@/lib/handle-server-error'
 
 import {
@@ -71,6 +76,8 @@ export async function requestPaymentAmount(
     calculator = calculators.waffo
   } else if (isWaffoPancakePayment(paymentType)) {
     calculator = calculators.waffoPancake
+  } else if (isRazorpayPayment(paymentType)) {
+    calculator = calculateRazorpayAmount // CUSTOM: Razorpay
   }
 
   const response = await calculator({ amount: topupAmount })

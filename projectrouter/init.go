@@ -8,12 +8,14 @@ import (
 	"strings"
 
 	"github.com/QuantumNous/new-api/common"
+	"github.com/QuantumNous/new-api/middleware"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/gin-gonic/gin"
 )
 
 // Init is the single entry point called from upstream code (router/main.go).
 func Init(r *gin.Engine) {
+	razorpay = loadRazorpayConfig()
 	if common.IsMasterNode {
 		if err := migrate(); err != nil {
 			common.FatalLog(common.LogText("projectrouter migration failed: %s", err.Error()))
@@ -69,9 +71,15 @@ func applyBrandDefaults() {
 }
 
 func registerRoutes(r *gin.Engine) {
-	g := r.Group("/api/pr")
+	// Same base middleware upstream applies to its /api group.
+	g := r.Group("/api/pr",
+		middleware.AccessTokenAudit(),
+		middleware.BodyStorageCleanup(),
+		middleware.GlobalAPIRateLimit(),
+	)
 	g.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{"success": true, "message": "pong"})
 	})
 	registerAnnouncementRoutes(g)
+	registerRazorpayRoutes(g)
 }

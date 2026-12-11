@@ -34,6 +34,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { hasRazorpayPayMethod } from '@/features/pr-razorpay' // CUSTOM: Razorpay
 import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -134,7 +135,8 @@ export function RechargeFormCard({
     topupInfo?.enable_online_topup ||
     topupInfo?.enable_stripe_topup ||
     enableWaffoTopup ||
-    enableWaffoPancakeTopup
+    enableWaffoPancakeTopup ||
+    hasRazorpayPayMethod(topupInfo?.pay_methods) // CUSTOM: Razorpay
   const hasAnyTopup = hasConfigurableTopup || enableCreemTopup
   const hasStandardPaymentMethods =
     Array.isArray(topupInfo?.pay_methods) && topupInfo.pay_methods.length > 0

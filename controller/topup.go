@@ -14,6 +14,7 @@ import (
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/logger"
 	"github.com/QuantumNous/new-api/model"
+	"github.com/QuantumNous/new-api/projectrouter" // CUSTOM
 	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/setting"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
@@ -97,6 +98,8 @@ func GetTopUpInfo(c *gin.Context) {
 			payMethods = append(payMethods, waffoMethod)
 		}
 	}
+
+	payMethods = projectrouter.AppendTopUpPayMethods(payMethods) // CUSTOM: Razorpay
 
 	data := gin.H{
 		"enable_online_topup":              isEpayTopUpEnabled(),

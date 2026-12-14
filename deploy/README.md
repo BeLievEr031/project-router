@@ -67,7 +67,7 @@ Caddy gets the HTTPS certificate on first start (DNS from step 3 must already re
 ## 5. Frontend on Cloudflare Pages
 From your machine (or CI):
 ```bash
-cd web && bun install && bun run build
+cd web && bun install && VITE_REACT_APP_VERSION=$(cat ../VERSION) bun run build
 bunx wrangler login
 bunx wrangler pages project create credex-openrouter --production-branch main   # first time only
 bunx wrangler pages deploy dist --project-name credex-openrouter --branch main
@@ -86,9 +86,13 @@ Then in the Cloudflare dashboard → Workers & Pages → `credex-openrouter`:
    - **Payment Gateway**: confirm the compliance notice; delete the
      支付宝 / 微信 / 自定义1 methods.
    - Retry count (e.g. 2–3) and automatic channel disabling.
-3. Razorpay Dashboard (live mode): **Payment capture → automatic**; webhook
+3. Razorpay Dashboard, in the mode matching your keys (`rzp_test_` → Test
+   mode, `rzp_live_` → Live mode; each mode has its own webhooks):
+   **Payment capture → automatic**; webhook
    `https://router-api.credex.rocks/api/pr/razorpay/webhook`, events
    `order.paid` + `payment.captured`, secret = `RAZORPAY_WEBHOOK_SECRET`.
+   Going live later: put live keys + the live webhook's secret in
+   `backend.env`, then `docker compose up -d backend`.
 4. Add channels (upstream API keys) and test with the Playground.
 
 ## 7. Verify

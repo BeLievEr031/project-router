@@ -29,14 +29,14 @@ export function CredexHero(props: CredexHeroProps) {
         </div>
 
         <h1 className='mt-8 text-4xl leading-tight font-semibold sm:text-6xl'>
-          <span className='pr-brand-gradient-text'>{t('Save Up To 60%')}</span>
+          <span className='pr-brand-gradient-text'>{t('Save Up To 50%')}</span>
           <br />
           {t('On AI Model APIs')}
         </h1>
 
         <p className='text-muted-foreground mt-6 max-w-2xl text-lg'>
           {t(
-            'Call OpenAI, Claude, Gemini and more through one endpoint, billed from verified discounted credits. No infrastructure changes.'
+            'Call OpenAI, Claude, Gemini, DeepSeek, Kimi and more through one endpoint, billed from verified discounted credits. No infrastructure changes.'
           )}
         </p>
 

@@ -26,6 +26,7 @@ const PROVIDERS = [
   'AWS Bedrock',
   'Azure OpenAI',
   'DeepSeek',
+  'Kimi (Moonshot AI)',
 ] as const
 
 export function CredexSteps() {

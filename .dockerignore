@@ -10,3 +10,9 @@ docs
 /web/node_modules
 /web/dist
 !THIRD-PARTY-LICENSES.md
+# CUSTOM (project-router): never send local secrets or databases to the Docker build
+.env
+*.db
+*.db-shm
+*.db-wal
+/deploy

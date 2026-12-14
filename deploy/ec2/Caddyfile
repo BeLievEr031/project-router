@@ -1,0 +1,37 @@
+# Caddy in front of the Credex backend on EC2 (project-router).
+# Handles HTTPS (automatic Let's Encrypt certificate) and the client IP.
+#
+# Env (from caddy.env):
+#   CREDEX_API_DOMAIN  router-api.credex.rocks
+#   CREDEX_PROXY_KEY   shared secret (min 16 chars); same value as PROXY_KEY on Cloudflare Pages
+#   BACKEND_UPSTREAM   optional, default backend:3000
+#
+# Client IP: requests from the Cloudflare Pages Worker carry the visitor's IP in
+# X-Credex-Client-IP plus the shared secret. Only then is that IP used;
+# everyone else (API customers calling directly) gets their real connection IP.
+# The backend's per-IP rate limits and logs depend on this.
+#
+# No response compression here: it can buffer streamed (SSE) model output.
+
+{$CREDEX_API_DOMAIN} {
+	@from_frontend expression `{http.request.header.X-Credex-Proxy-Key} == "{$CREDEX_PROXY_KEY}" && size("{$CREDEX_PROXY_KEY}") >= 16`
+	handle @from_frontend {
+		reverse_proxy {$BACKEND_UPSTREAM:backend:3000} {
+			header_up X-Forwarded-For {http.request.header.X-Credex-Client-IP}
+			header_up -X-Credex-Client-IP
+			header_up -X-Credex-Proxy-Key
+			header_up -X-Real-IP
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy {$BACKEND_UPSTREAM:backend:3000} {
+			header_up X-Forwarded-For {remote_host}
+			header_up -X-Credex-Client-IP
+			header_up -X-Credex-Proxy-Key
+			header_up -X-Real-IP
+			flush_interval -1
+		}
+	}
+}
